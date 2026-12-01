@@ -224,10 +224,11 @@ function cloudLoad(){ if(!CLOUD){ setSync('off'); return; } setSync('sync');
       const meta=parsed.meta; const cloudUpdated=meta&&meta.updatedAt||0;
       if(cloudUpdated>=(state.updatedAt||0)||(!state.workouts.length&&!state.updatedAt)){
         const f=freshState(); const s={...f};
-        if(meta){ s.settings={...f.settings,...(meta.settings||{})}; s.templates=meta.templates||f.templates; s.exercises={...f.exercises,...(meta.exercises||{})}; s.active=meta.active||null; s.updatedAt=cloudUpdated; }
+        let needMig=false; if(meta){ s.settings={...f.settings,...(meta.settings||{})}; s.templates=meta.templates||f.templates; s.exercises={...f.exercises,...(meta.exercises||{})}; s.active=meta.active||null; s.updatedAt=cloudUpdated;
+          if((meta.version||3)<VERSION){ s.templates=JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)); s.settings.startDate='2026-12-01'; needMig=true; } }
         s.mornings=parsed.morn||[]; s.workouts=[]; names.forEach(sec=>{ if(sec.startsWith('wm')&&Array.isArray(parsed[sec])) s.workouts=s.workouts.concat(parsed[sec]); });
         s.workouts.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0); state=s; try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(x){}
-        render(); } else { markAll(); cloudSaveSoon(); }
+        render(); if(needMig){ dirty.add('meta'); cloudSaveSoon(); } } else { markAll(); cloudSaveSoon(); }
       setSync('ok'); }); }); }
 function migrateOldCloud(keys){ CLOUD.getItem('gym_meta',(e,v)=>{ try{ const meta=JSON.parse(v); const ks=Array.from({length:meta.n},(_,i)=>'gym_'+i); CLOUD.getItems(ks,(e2,items)=>{ try{ const p=JSON.parse(ks.map(k=>items[k]||'').join('')); if((p.updatedAt||0)>=(state.updatedAt||0)) adopt(p); }catch(x){} markAll(); cloudSaveSoon(); CLOUD.removeItems(keys.filter(k=>k.startsWith('gym_')),()=>{}); setSync('ok'); render(); }); }catch(x){ setSync('err'); } }); }
 function markAll(){ dirty.add('meta'); dirty.add('morn'); new Set(state.workouts.map(w=>monthOf(w.date))).forEach(m=>dirty.add(m)); }
