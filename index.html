@@ -31,6 +31,10 @@
   --good:#5FC78E; --good-soft:#15301F; --warn:#F2B544; --bad:#F27F77; --bad-soft:#3A1B19;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html.tg{padding-top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+html.tg body::before{height:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+html.tg .timer{top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+.prev summary{cursor:pointer;font-size:14px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
@@ -160,33 +164,35 @@ const LIB = [
  ['pullup','Подтягивания','Спина'],['latpd','Тяга верхнего блока','Спина'],['latpdn','Тяга верхнего блока узким нейтральным хватом','Спина'],['cablerow','Тяга горизонтального блока к поясу','Спина'],['csrow','Тяга лёжа грудью на скамье','Спина'],['dbrow','Тяга гантели одной рукой в упоре','Спина'],['bbrow','Тяга штанги в наклоне','Спина'],['pullover','Пуловер на блоке','Спина'],['deadlift','Становая тяга','Спина'],['trapbar','Становая с трэп-грифом','Спина'],['hyper','Гиперэкстензия','Спина'],
  ['ohp','Жим штанги стоя','Плечи'],['dbohp','Жим гантелей сидя','Плечи'],['latraise','Махи гантелей в стороны','Плечи'],['cablelat','Махи на блоке','Плечи'],['facepull','Тяга каната к лицу','Плечи'],['reardelt','Разведения на заднюю дельту','Плечи'],
  ['curl','Сгибания на бицепс со штангой','Руки'],['dbcurl','Сгибания на бицепс с гантелями','Руки'],['hammer','Молотки','Руки'],['tri','Разгибания на трицепс на блоке','Руки'],['skull','Французский жим','Руки'],['ohtri','Разгибания из-за головы','Руки'],
- ['squat','Присед со штангой','Ноги'],['front','Фронтальный присед','Ноги'],['msquat','Присед в тренажёре','Ноги'],['hack','Гакк-присед','Ноги'],['smith','Присед в Смите','Ноги'],['legpress','Жим ногами','Ноги'],['rdl','Румынская тяга','Ноги'],['legcurl','Сгибания ног лёжа','Ноги'],['seatcurl','Сгибания ног сидя','Ноги'],['legext','Разгибания ног','Ноги'],['bulg','Болгарские выпады','Ноги'],['lunge','Выпады','Ноги'],['glute','Ягодичный мост в тренажёре','Ноги'],['hipthrust','Ягодичный мост со штангой','Ноги'],['calf','Подъёмы на носки стоя','Ноги'],['scalf','Подъёмы на носки сидя','Ноги'],
+ ['squatx','Присед','Ноги'],['squat','Присед со штангой','Ноги'],['front','Фронтальный присед','Ноги'],['msquat','Присед в тренажёре','Ноги'],['hack','Гакк-присед','Ноги'],['smith','Присед в Смите','Ноги'],['legpress','Жим ногами','Ноги'],['rdl','Румынская тяга','Ноги'],['legcurl','Сгибания ног лёжа','Ноги'],['seatcurl','Сгибания ног сидя','Ноги'],['legext','Разгибания ног','Ноги'],['bulg','Болгарские выпады','Ноги'],['lunge','Выпады','Ноги'],['glute','Ягодичный мост в тренажёре','Ноги'],['hipthrust','Ягодичный мост со штангой','Ноги'],['calf','Подъёмы на носки стоя','Ноги'],['scalf','Подъёмы на носки сидя','Ноги'],
  ['pallof','Антиротация на блоке','Кор'],['kneeraise','Подъёмы коленей в висе','Кор'],['cablecrunch','Скручивания на блоке','Кор'],['plank','Планка','Кор'],['sideplank','Боковая планка','Кор'],
 ];
 const GROUPS=['Грудь','Спина','Плечи','Руки','Ноги','Кор','Другое'];
 // согласованная программа: [exId, подходы, повт.от, повт.до, RIR, отдых сек]
 const DEFAULT_TEMPLATES = [
- {id:'u1',name:'Верх — сила',kind:'s',items:[['bench',3,5,5,3,180],['dbrow',3,6,8,2,120],['incbar',3,6,8,2,150],['cablerow',3,8,10,2,90],['dbohp',3,6,8,2,120],['dips',3,8,10,2,90]]},
- {id:'l1',name:'Низ — сила',kind:'s',items:[['msquat',3,6,8,3,180],['legcurl',3,10,12,2,90],['legext',3,12,15,1,60],['hyper',2,12,12,3,60],['pallof',2,12,12,2,60]]},
- {id:'u2',name:'Верх — объём',kind:'v',items:[['incdb',3,8,10,2,120],['pullup',3,6,10,2,120],['lowfly',3,12,15,1,75],['latpdn',3,10,12,1,90],['latraise',3,12,15,1,60],['dbcurl',3,10,12,1,60]]},
- {id:'l2',name:'Низ — объём',kind:'v',items:[['legpress',3,8,10,2,150],['glute',3,10,10,2,90],['seatcurl',3,12,15,1,60],['legext',3,12,15,1,60],['calf',3,10,12,1,60],['facepull',3,15,15,1,60]]},
-].map(t=>({id:t.id,name:t.name,kind:t.kind,items:t.items.map(([exId,sets,min,max,rir,rest])=>({exId,sets,min,max,rir,rest}))}));
-const VERSION=3;
+ {id:'a',name:'A',kind:'v',rot:true,items:[['legpress',3,8,10,2,150],['incdb',3,8,10,2,120],['pullup',3,8,8,2,150],['seatcurl',3,12,15,1,75],['latraise',3,12,15,1,75],['dbcurl',2,10,12,1,75]]},
+ {id:'b',name:'B',kind:'s',rot:true,items:[['squatx',3,6,8,3,180],['bench',3,5,5,3,180],['dbrow',3,8,8,2,120],['legcurl',3,10,12,2,90],['dbohp',3,8,8,2,120],['pallof',2,12,12,null,60]]},
+ {id:'u1',name:'Верх — сила',kind:'s',rot:false,items:[['bench',3,5,5,3,180],['dbrow',3,6,8,2,120],['incbar',3,6,8,2,150],['cablerow',3,8,10,2,90],['dbohp',3,6,8,2,120],['dips',3,8,10,2,90]]},
+ {id:'l1',name:'Низ — сила',kind:'s',rot:false,items:[['msquat',3,6,8,3,180],['legcurl',3,10,12,2,90],['legext',3,12,15,1,60],['hyper',2,12,12,3,60],['pallof',2,12,12,2,60]]},
+ {id:'u2',name:'Верх — объём',kind:'v',rot:false,items:[['incdb',3,8,10,2,120],['pullup',3,6,10,2,120],['lowfly',3,12,15,1,75],['latpdn',3,10,12,1,90],['latraise',3,12,15,1,60],['dbcurl',3,10,12,1,60]]},
+ {id:'l2',name:'Низ — объём',kind:'v',rot:false,items:[['legpress',3,8,10,2,150],['glute',3,10,10,2,90],['seatcurl',3,12,15,1,60],['legext',3,12,15,1,60],['calf',3,10,12,1,60],['facepull',3,15,15,1,60]]},
+].map(t=>({id:t.id,name:t.name,kind:t.kind,rot:t.rot,items:t.items.map(([exId,sets,min,max,rir,rest])=>({exId,sets,min,max,rir,rest}))}));
+const VERSION=4;
 
 // ============ состояние ============
 const KEY='gym_tracker_v3', OLD_KEY='gym_tracker_v2';
-function freshState(){ const ex={}; LIB.forEach(([id,name,group])=>ex[id]={id,name,group}); return {version:VERSION,exercises:ex,templates:JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),workouts:[],mornings:[],active:null,settings:{rest:120,startDate:'2026-10-20'},updatedAt:0}; }
+function freshState(){ const ex={}; LIB.forEach(([id,name,group])=>ex[id]={id,name,group}); return {version:VERSION,exercises:ex,templates:JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),workouts:[],mornings:[],active:null,settings:{rest:120,startDate:'2026-12-01'},updatedAt:0}; }
 let state=freshState();
 function adopt(p){ if(!p||typeof p!=='object') return false; const f=freshState();
   const s={...f,...p}; s.exercises={...f.exercises,...(p.exercises||{})}; s.settings={...f.settings,...(p.settings||{})};
-  if((p.version||2)<3){ s.templates=JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)); } // программа пересогласована
+  if((p.version||2)<4){ s.templates=JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)); s.settings.startDate='2026-12-01'; } // программа пересогласована: full body A/B
   s.version=VERSION; s.workouts=(s.workouts||[]).slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0); state=s; return true; }
 try{ const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD_KEY); if(raw&&adopt(JSON.parse(raw))) localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){}
 
 // ============ Telegram + CloudStorage (по секциям) ============
 const TG=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData!==undefined?window.Telegram.WebApp:null;
 const CLOUD=TG&&TG.CloudStorage&&TG.isVersionAtLeast&&TG.isVersionAtLeast('6.9')?TG.CloudStorage:null;
-if(TG){ try{ TG.ready(); TG.expand(); if(TG.colorScheme) document.documentElement.setAttribute('data-theme',TG.colorScheme); TG.onEvent&&TG.onEvent('themeChanged',()=>document.documentElement.setAttribute('data-theme',TG.colorScheme)); }catch(e){} }
+if(TG){ document.documentElement.classList.add('tg'); try{ TG.ready(); TG.expand(); if(TG.colorScheme) document.documentElement.setAttribute('data-theme',TG.colorScheme); TG.onEvent&&TG.onEvent('themeChanged',()=>document.documentElement.setAttribute('data-theme',TG.colorScheme)); }catch(e){} }
 const CHUNK=3800; const dirty=new Set(); let cloudBusy=false, cloudTimer=null, cloudState='off';
 const monthOf=iso=>'wm'+iso.slice(0,7).replace('-','_');
 function sectionData(sec){
@@ -290,7 +296,10 @@ function render(){
 function topbar(title,backTo){ return `<div class="top"><button class="back" data-back="${backTo}">‹ Назад</button><span class="m small">${esc(title)}</span></div>`; }
 
 // ---- главная ----
-function nextTemplate(){ if(!state.templates.length) return null; const lastT=[...state.workouts].reverse().find(w=>w.templateId&&state.templates.some(t=>t.id===w.templateId)); if(!lastT) return state.templates[0]; const i=state.templates.findIndex(t=>t.id===lastT.templateId); return state.templates[(i+1)%state.templates.length]; }
+function rotTemplates(){ const r=state.templates.filter(t=>t.rot!==false); return r.length?r:state.templates; }
+function nextTemplate(){ const ts=rotTemplates(); if(!ts.length) return null; const lastT=[...state.workouts].reverse().find(w=>w.templateId&&ts.some(t=>t.id===w.templateId)); if(!lastT) return ts[0]; const i=ts.findIndex(t=>t.id===lastT.templateId); return ts[(i+1)%ts.length]; }
+function prevWorkout(tplId,name,excludeId){ for(let i=state.workouts.length-1;i>=0;i--){ const w=state.workouts[i]; if(w.id===excludeId) continue; if((tplId&&w.templateId===tplId)||(!tplId&&w.name===name)) return w; } return null; }
+function prevSummary(w,title){ if(!w) return ''; return `<details class="card prev" style="padding:10px 14px"><summary><b>${esc(title||'Прошлый раз')}</b> · ${fmtDY(w.date)}${w.duration?' · '+w.duration+' мин':''}${w.back!=null?' · поясница '+w.back:''}</summary><ul class="list" style="margin-top:6px">${w.items.map(it=>`<li style="padding:6px 0"><div class="t"><span>${esc(exName(it.exId))}</span></div><div class="small m">${it.sets.map(setStr).join(', ')}${it.note?' · '+esc(it.note):''}</div></li>`).join('')}</ul></details>`; }
 function startWorkout(tpl){
   const items=tpl?tpl.items.map(it=>({exId:it.exId,sets:Array.from({length:it.sets},()=>({w:null,r:null,rir:null,done:false})),min:it.min,max:it.max,rir:it.rir,rest:it.rest,target:it.sets})):[];
   items.forEach(it=>{ const l=lastSession(it.exId); if(l){ const w=doneSets(l.it)[0].w; it.sets.forEach(s=>s.w=w); } });
@@ -304,8 +313,8 @@ function renderHome(v){
     const m=state.mornings; const bw=m.length?m[m.length-1].weight:null;
     v.innerHTML=`<div class="top"><h1 class="big">Сегодня</h1><span class="sync" id="syncbadge"></span></div>
       <div class="stats"><div class="stat"><div class="v">${n4}</div><div class="k">тренировок за 4 нед.</div></div><div class="stat"><div class="v">${last?fmtD(last.date):'—'}</div><div class="k">${last?esc(last.name):'последняя'}</div></div><div class="stat"><div class="v">${bw!=null?bw:'—'}</div><div class="k">вес, кг</div></div></div>
-      ${nt?`<section class="hero"><p class="lbl">По очереди${weekNote(w)?' · '+esc(weekNote(w)):''}</p><p class="name">${esc(nt.name)}</p><p class="ex">${nt.items.map(i=>exName(i.exId)).join(' · ')}</p><button class="btn primary wide" data-start="${nt.id}">Начать</button></section>`:''}
-      <section class="card"><h2>Другой день</h2>${state.templates.length?`<div class="chips">${state.templates.map(t=>`<button class="chip" data-start="${t.id}">${esc(t.name)}</button>`).join('')}</div>`:'<p class="empty">Шаблонов нет — создай во вкладке «Ещё».</p>'}
+      ${nt?`<section class="hero"><p class="lbl">По очереди${weekNote(w)?' · '+esc(weekNote(w)):''}</p><p class="name">${esc(nt.name)}</p><p class="ex">${nt.items.map(i=>exName(i.exId)).join(' · ')}</p><button class="btn primary wide" data-start="${nt.id}">Начать</button></section>${prevSummary(prevWorkout(nt.id,nt.name),'Прошлый «'+nt.name+'»')}`:''}
+      <section class="card"><h2>Другой день</h2>${state.templates.length?`<div class="chips">${state.templates.map(t=>`<button class="chip" data-start="${t.id}" ${t.rot===false?'style="opacity:.6"':''}>${esc(t.name)}</button>`).join('')}</div>`:'<p class="empty">Шаблонов нет — создай во вкладке «Ещё».</p>'}
       <button class="btn wide ghost" style="margin-top:10px" data-start="">Свободная тренировка</button></section>`;
     setSync(cloudState);
     v.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>startWorkout(state.templates.find(t=>t.id===b.dataset.start)||null));
@@ -313,6 +322,7 @@ function renderHome(v){
   }
   const a=state.active; const mins=Math.round((Date.now()-a.start)/60000);
   let h=`<div class="top"><div><h1 class="big" style="margin-bottom:2px">${esc(a.name)}</h1><span class="m small">${fmtDY(a.date)} · ${mins} мин ${a.kind?'· <span class="pill '+a.kind+'">'+(a.kind==='s'?'сила':'объём')+'</span>':''}</span></div><button class="menu" id="wmenu" aria-label="меню">⋯</button></div>`;
+  h+=prevSummary(prevWorkout(a.templateId,a.name,a.id),'Прошлый «'+a.name+'»');
   a.items.forEach((it,ii)=>{
     const last=lastSession(it.exId,a.id); const best=bestOf(it.exId,a.id); const sug=suggestion(it);
     const reps=it.min!=null?(it.min===it.max?it.min:it.min+'–'+it.max):'—';
@@ -398,7 +408,7 @@ function renderWorkoutDetail(v,id){
   v.querySelector('[data-back]').onclick=()=>{ sub=null; tab='history'; render(); };
   v.querySelectorAll('[data-ex]').forEach(li=>li.onclick=()=>{ sub={kind:'exercise',id:li.dataset.ex}; render(); });
   document.getElementById('delw').onclick=()=>{ if(confirm('Удалить тренировку?')){ state.workouts=state.workouts.filter(x=>x.id!==id); save([monthOf(w.date)]); sub=null; render(); } };
-  document.getElementById('repeat').onclick=()=>{ if(state.active&&!confirm('Есть незавершённая тренировка. Заменить?')) return; const tpl={id:w.templateId,name:w.name,kind:w.kind,items:w.items.map(it=>({exId:it.exId,sets:it.sets.length,min:it.min,max:it.max,rir:it.rir,rest:it.rest}))}; startWorkout(tpl); };
+  document.getElementById('repeat').onclick=()=>{ if(state.active&&!confirm('Есть незавершённая тренировка. Заменить?')) return; const tpl={id:w.templateId,name:w.name,kind:w.kind,rot:true,items:w.items.map(it=>({exId:it.exId,sets:it.sets.length,min:it.min,max:it.max,rir:it.rir,rest:it.rest}))}; startWorkout(tpl); };
 }
 
 // ---- упражнения ----
@@ -454,7 +464,7 @@ function renderBody(v){
 // ---- ещё ----
 function renderMore(v){
   v.innerHTML=`<h1 class="big">Ещё</h1>
-    <section class="card"><h2>Шаблоны тренировок</h2>${state.templates.length?`<ul class="list">${state.templates.map(t=>`<li class="tap" data-tpl="${t.id}"><div class="t"><b>${esc(t.name)}</b><span class="m small">${t.items.length} упр.</span></div></li>`).join('')}</ul>`:'<p class="empty">Нет шаблонов.</p>'}
+    <section class="card"><h2>Шаблоны тренировок</h2>${state.templates.length?`<ul class="list">${state.templates.map(t=>`<li class="tap" data-tpl="${t.id}"><div class="t"><b>${esc(t.name)}</b><span class="m small">${t.items.length} упр.${t.rot===false?' · вне ротации':''}</span></div></li>`).join('')}</ul>`:'<p class="empty">Нет шаблонов.</p>'}
       <div class="row" style="margin-top:8px"><button class="btn" id="newTpl">+ Новый шаблон</button><button class="btn ghost" id="resetTpl">Вернуть программу</button></div></section>
     <section class="card"><h2>Лог для тренера</h2><p class="small m" style="margin:0 0 8px">Текст за 7/14/35 дней — отправить в чат или скопировать.</p><button class="btn wide" id="openLog">Открыть лог</button></section>
     <section class="card"><h2>Настройки</h2><div class="row"><div><label class="f">Отдых по умолчанию, сек</label><input type="number" inputmode="numeric" id="restDef" value="${state.settings.rest}"></div><div><label class="f">Старт мезоцикла</label><input type="date" id="sd" value="${state.settings.startDate||''}"></div></div></section>
@@ -462,7 +472,7 @@ function renderMore(v){
       <p class="tiny m" style="margin:8px 0 0">${CLOUD?'Хранится в Telegram CloudStorage — доступно с любого устройства, где ты вошёл в этот аккаунт. Раз в месяц — экспорт себе в Избранное на всякий случай.':'Данные живут только в этом браузере. Раз в неделю — экспорт и отправь себе в Telegram.'}</p></section>`;
   setSync(cloudState);
   v.querySelectorAll('[data-tpl]').forEach(li=>li.onclick=()=>{ sub={kind:'template',id:li.dataset.tpl}; render(); });
-  document.getElementById('newTpl').onclick=()=>{ const t={id:'t'+uid(),name:'Новый шаблон',kind:null,items:[]}; state.templates.push(t); save(); sub={kind:'template',id:t.id}; render(); };
+  document.getElementById('newTpl').onclick=()=>{ const t={id:'t'+uid(),name:'Новый шаблон',kind:null,rot:true,items:[]}; state.templates.push(t); save(); sub={kind:'template',id:t.id}; render(); };
   document.getElementById('resetTpl').onclick=()=>{ if(confirm('Заменить шаблоны на согласованную программу Верх/Низ?')){ state.templates=JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)); save(); render(); } };
   document.getElementById('openLog').onclick=()=>{ sub={kind:'log'}; render(); };
   document.getElementById('restDef').onchange=e=>{ state.settings.rest=Math.max(10,+e.target.value||120); save(); };
@@ -474,7 +484,7 @@ function renderMore(v){
 function renderTemplateEdit(v,id){
   const t=state.templates.find(x=>x.id===id); if(!t){ sub=null; return render(); }
   v.innerHTML=topbar('Шаблон','more')+`<input id="tname" value="${esc(t.name)}" style="font-size:20px;font-weight:700;margin-bottom:8px">
-    <div class="chips" style="margin-bottom:10px"><button class="chip ${t.kind==='s'?'on':''}" data-kind="s">сила</button><button class="chip ${t.kind==='v'?'on':''}" data-kind="v">объём</button></div>
+    <div class="chips" style="margin-bottom:10px"><button class="chip ${t.kind==='s'?'on':''}" data-kind="s">сила</button><button class="chip ${t.kind==='v'?'on':''}" data-kind="v">объём</button><button class="chip ${t.rot!==false?'on':''}" id="tRot">${t.rot!==false?'в ротации':'вне ротации'}</button></div>
     <section class="card"><div class="tpl-head"><span>Упражнение</span><span>подх.</span><span>от</span><span>до</span><span>RIR</span><span></span></div>
     ${t.items.map((it,i)=>`<div class="tpl-item" data-i="${i}"><span>${esc(exName(it.exId))}<br><span class="tiny m">отдых <input type="number" data-f="rest" value="${it.rest||''}" style="width:58px;display:inline;min-height:28px;padding:2px"> с</span></span>
       <input type="number" inputmode="numeric" data-f="sets" value="${it.sets}"><input type="number" inputmode="numeric" data-f="min" value="${it.min!=null?it.min:''}"><input type="number" inputmode="numeric" data-f="max" value="${it.max!=null?it.max:''}"><input type="number" inputmode="numeric" data-f="rir" value="${it.rir!=null?it.rir:''}"><button class="x" data-del="${i}">×</button></div>`).join('')}
@@ -483,6 +493,7 @@ function renderTemplateEdit(v,id){
   v.querySelector('[data-back]').onclick=()=>{ sub=null; tab='more'; render(); };
   document.getElementById('tname').oninput=e=>{ t.name=e.target.value; save(); };
   v.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{ t.kind=t.kind===b.dataset.kind?null:b.dataset.kind; save(); render(); });
+  document.getElementById('tRot').onclick=()=>{ t.rot=t.rot===false; save(); render(); };
   v.querySelectorAll('.tpl-item input').forEach(inp=>inp.onchange=()=>{ const it=t.items[+inp.closest('.tpl-item').dataset.i]; it[inp.dataset.f]=inp.value===''?null:Number(inp.value); if(inp.dataset.f==='sets') it.sets=Math.max(1,it.sets||1); save(); });
   v.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ t.items.splice(+b.dataset.del,1); save(); render(); });
   document.getElementById('tAdd').onclick=()=>pickExercise(exId=>{ t.items.push({exId,sets:3,min:8,max:10,rir:2,rest:state.settings.rest}); save(); closeModal(); render(); });
