@@ -250,6 +250,7 @@ function exName(id){ return state.exercises[id]?state.exercises[id].name:id; }
 function doneSets(item){ return item.sets.filter(s=>s.w!=null&&s.r!=null); }
 function lastSession(exId, excludeId){ for(let i=state.workouts.length-1;i>=0;i--){ const w=state.workouts[i]; if(w.id===excludeId) continue; const it=w.items.find(x=>x.exId===exId); if(it&&doneSets(it).length) return {w,it}; } return null; }
 function bestOf(exId, excludeId){ let best=null; state.workouts.forEach(w=>{ if(w.id===excludeId) return; w.items.forEach(it=>{ if(it.exId!==exId) return; doneSets(it).forEach(s=>{ const v=e1rm(s.w,s.r); if(!best||v>best.v) best={v,w:s.w,r:s.r,date:w.date}; }); }); }); return best; }
+function lastW(exId){ const l=lastSession(exId); return l?doneSets(l.it)[0].w:null; }
 function topSet(sets){ let b=null; sets.forEach(s=>{ const v=e1rm(s.w,s.r); if(!b||v>b.v) b={...s,v}; }); return b; }
 function fmtTime(sec){ return Math.floor(sec/60)+':'+pad(sec%60); }
 function weekOf(iso){ const s=new Date((state.settings.startDate||iso)+'T00:00:00'), t=new Date(iso+'T00:00:00'); return Math.floor((t-s)/864e5/7)+1; }
@@ -313,7 +314,7 @@ function renderHome(v){
     const m=state.mornings; const bw=m.length?m[m.length-1].weight:null;
     v.innerHTML=`<div class="top"><h1 class="big">Сегодня</h1><span class="sync" id="syncbadge"></span></div>
       <div class="stats"><div class="stat"><div class="v">${n4}</div><div class="k">тренировок за 4 нед.</div></div><div class="stat"><div class="v">${last?fmtD(last.date):'—'}</div><div class="k">${last?esc(last.name):'последняя'}</div></div><div class="stat"><div class="v">${bw!=null?bw:'—'}</div><div class="k">вес, кг</div></div></div>
-      ${nt?`<section class="hero"><p class="lbl">По очереди${weekNote(w)?' · '+esc(weekNote(w)):''}</p><p class="name">${esc(nt.name)}</p><p class="ex">${nt.items.map(i=>exName(i.exId)).join(' · ')}</p><button class="btn primary wide" data-start="${nt.id}">Начать</button></section>${prevSummary(prevWorkout(nt.id,nt.name),'Прошлый «'+nt.name+'»')}`:''}
+      ${nt?`<section class="hero"><p class="lbl">По очереди${weekNote(w)?' · '+esc(weekNote(w)):''}</p><p class="name">${esc(nt.name)}</p><p class="ex">${nt.items.map(i=>{const lw=lastW(i.exId);return exName(i.exId)+(lw!=null?' <b>'+lw+'</b>':'');}).join(' · ')}</p><button class="btn primary wide" data-start="${nt.id}">Начать</button></section>${prevSummary(prevWorkout(nt.id,nt.name),'Прошлый «'+nt.name+'»')}`:''}
       <section class="card"><h2>Другой день</h2>${state.templates.length?`<div class="chips">${state.templates.map(t=>`<button class="chip" data-start="${t.id}" ${t.rot===false?'style="opacity:.6"':''}>${esc(t.name)}</button>`).join('')}</div>`:'<p class="empty">Шаблонов нет — создай во вкладке «Ещё».</p>'}
       <button class="btn wide ghost" style="margin-top:10px" data-start="">Свободная тренировка</button></section>`;
     setSync(cloudState);
@@ -486,7 +487,7 @@ function renderTemplateEdit(v,id){
   v.innerHTML=topbar('Шаблон','more')+`<input id="tname" value="${esc(t.name)}" style="font-size:20px;font-weight:700;margin-bottom:8px">
     <div class="chips" style="margin-bottom:10px"><button class="chip ${t.kind==='s'?'on':''}" data-kind="s">сила</button><button class="chip ${t.kind==='v'?'on':''}" data-kind="v">объём</button><button class="chip ${t.rot!==false?'on':''}" id="tRot">${t.rot!==false?'в ротации':'вне ротации'}</button></div>
     <section class="card"><div class="tpl-head"><span>Упражнение</span><span>подх.</span><span>от</span><span>до</span><span>RIR</span><span></span></div>
-    ${t.items.map((it,i)=>`<div class="tpl-item" data-i="${i}"><span>${esc(exName(it.exId))}<br><span class="tiny m">отдых <input type="number" data-f="rest" value="${it.rest||''}" style="width:58px;display:inline;min-height:28px;padding:2px"> с</span></span>
+    ${t.items.map((it,i)=>`<div class="tpl-item" data-i="${i}"><span>${esc(exName(it.exId))}${lastW(it.exId)!=null?' <span class="pill">'+lastW(it.exId)+' кг</span>':''}<br><span class="tiny m">отдых <input type="number" data-f="rest" value="${it.rest||''}" style="width:58px;display:inline;min-height:28px;padding:2px"> с</span></span>
       <input type="number" inputmode="numeric" data-f="sets" value="${it.sets}"><input type="number" inputmode="numeric" data-f="min" value="${it.min!=null?it.min:''}"><input type="number" inputmode="numeric" data-f="max" value="${it.max!=null?it.max:''}"><input type="number" inputmode="numeric" data-f="rir" value="${it.rir!=null?it.rir:''}"><button class="x" data-del="${i}">×</button></div>`).join('')}
     <button class="btn wide ghost" style="margin-top:10px" id="tAdd">+ Упражнение</button></section>
     <div class="row"><button class="btn primary" id="tStart">Начать по шаблону</button><button class="btn danger" id="tDel">Удалить шаблон</button></div>`;
